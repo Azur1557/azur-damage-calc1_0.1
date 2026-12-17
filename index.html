@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아주르 프로밀리아 딜증가율 비교 계산기</title>
+  <style>
+    :root {
+      --bg-base: #0b0f17;
+      --bg-surface: #121826;
+      --bg-card: #182032;
+      --bg-card-alt: #1e293b;
+      --bg-input: #0e1420;
+      --border: #2a364d;
+      --border-focus: #60a5fa;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-blue-soft: rgba(59, 130, 246, 0.16);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.16);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.16);
+      --accent-rose: #f43f5e;
+      --accent-rose-soft: rgba(244, 63, 94, 0.16);
+      --accent-violet: #a78bfa;
+      --accent-violet-soft: rgba(167, 139, 250, 0.16);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #152238 0%, var(--bg-base) 55%);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(16, 185, 129, 0.08));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .formula-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+    }
+
+    .pill strong {
+      color: #93c5fd;
+    }
+
+    .header-sub {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .preset-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .preset-save-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preset-save-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 340px;
+    }
+
+    .preset-name-input {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      min-width: 210px;
+      flex: 1;
+      max-width: 320px;
+      outline: none;
+    }
+
+    .preset-name-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .preset-name-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: 1px solid var(--accent-blue);
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-alt);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-focus);
+    }
+
+    .preset-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip.active {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+    }
+
+    .preset-select-btn {
+      background: transparent;
+      color: var(--text-primary);
+      border: none;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .preset-chip.active .preset-select-btn {
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+
+    .preset-select-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .preset-del-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-left: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 7px 8px;
+      font-size: 0.84rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .preset-del-btn:hover {
+      background: var(--accent-rose-soft);
+      color: #fda4af;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.05fr) minmax(420px, 1.35fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .panel-desc {
+      margin: 0 0 16px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-input);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    .section-group {
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+
+    .section-group:first-of-type {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .group-heading {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #93c5fd;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input[type="number"]:focus,
+    .field select:focus {
+      border-color: var(--border-focus);
+    }
+
+    .field .hint {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .baseline-summary {
+      margin-top: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mini-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mini-stat span {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .mini-stat strong {
+      font-size: 0.96rem;
+      color: var(--text-primary);
+    }
+
+    .options-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .options-grid.three-cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1120px) {
+      .options-grid.three-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      padding-bottom: 8px;
+    }
+
+    .opt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .opt-name-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      width: 68%;
+      outline: none;
+    }
+
+    .opt-name-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .opt-name-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .opt-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .opt-fields .field input {
+      padding: 6px 8px;
+      font-size: 0.85rem;
+    }
+
+    .opt-result-box {
+      background: rgba(11, 15, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-top: auto;
+    }
+
+    .gain-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .gain-main span {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .gain-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .gain-pos { color: #34d399; }
+    .gain-neg { color: #fb7185; }
+    .gain-zero { color: #e2e8f0; }
+
+    .gain-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .result-section {
+      margin-top: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .comparison-banner {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(59, 130, 246, 0.14));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .winner-text {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ecfdf5;
+    }
+
+    .delta-pill {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-card);
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chart-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    canvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+      background: #0b101b;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .crossover-readout {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #fde68a;
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+
+    .pen-note {
+      margin-top: 14px;
+      background: rgba(148, 163, 184, 0.08);
+      border-left: 3px solid var(--accent-violet);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <h1 class="app-title">아주르 프로밀리아 딜증가율 비교 계산기</h1>
+        <div class="formula-pills">
+          <span class="pill"><strong>속피+받속피증 합계</strong> 합연산</span>
+          <span class="pill"><strong>일반 피해 증가</strong> 별도 곱연산</span>
+          <span class="pill"><strong>외부 초월강도</strong> 합연산</span>
+          <span class="pill"><strong>치확/초월치확</strong> 100% 상한</span>
+        </div>
+      </div>
+      <p class="header-sub">
+        비-초월 딜러(치요 등)와 초월 타격 딜러(모르윈 등)의 장비·키보·전용영자·파티 버프 옵션을 기준(Baseline) 대비 순수 딜 상승률(%)로 비교합니다.
+      </p>
+    </header>
+
+    <!-- 빠른 프리셋 저장 / 선택 / 삭제 -->
+    <section class="preset-panel" aria-label="빠른 프리셋 관리">
+      <div class="preset-save-row">
+        <div class="preset-save-form">
+          <input
+            type="text"
+            id="newPresetNameInput"
+            class="preset-name-input"
+            placeholder="새 프리셋 이름 입력 (예: 치요 풀버프 비교)"
+          />
+          <button type="button" class="btn-primary" id="savePresetBtn">현재 설정 저장</button>
+        </div>
+        <button type="button" class="btn-secondary" id="clearAllPresetsBtn">전체 삭제</button>
+      </div>
+      <div class="preset-list" id="presetListContainer"></div>
+    </section>
+
+    <div class="main-grid">
+      <!-- 1. 캐릭터 & 파티 환경 -->
+      <section class="panel" aria-label="1. 캐릭터 및 파티 환경">
+        <h2 class="panel-title">1. 캐릭터 &amp; 파티 환경</h2>
+        <p class="panel-desc">기준(Baseline) 스펙과 누적 버프를 입력하세요.</p>
+
+        <div class="mode-switch" role="tablist" aria-label="타격 유형 모드">
+          <button type="button" class="mode-btn active" id="modeNonTransBtn" data-mode="non_trans">비-초월 딜러 (치요 등)</button>
+          <button type="button" class="mode-btn" id="modeTransBtn" data-mode="trans">초월 타격 딜러 (모르윈 등)</button>
+        </div>
+
+        <div class="section-group">
+          <h3 class="group-heading">공통 공격력 · 속성 피해 · 일반 피해 증가</h3>
+          <div class="input-grid">
+            <div class="field">
+              <label for="baseAtk">기준 공격력 (고정치)</label>
+              <input type="number" id="baseAtk" step="1" value="2000" />
+            </div>
+            <div class="field">
+              <label for="baseAtkPct">기존 추가 공격력 합계 (%)</label>
+              <input type="number" id="baseAtkPct" step="0.5" value="0" />
+              <span class="hint">공% 옵션끼리 합산 반영</span>
+            </div>
+            <div class="field">
+              <label for="charElemDmg">캐릭터 기본 속성 피해 (%)</label>
+              <input type="number" id="charElemDmg" step="0.5" value="22" />
+            </div>
+            <div class="field">
+              <label for="partyElemDmg">파티/외부 누적 속피+받속피증 합계 (%)</label>
+              <input type="number" id="partyElemDmg" step="0.5" value="43" />
+              <span class="hint">속피+받속피증 합계 반영</span>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="baseGeneralDmg">기존 일반 피해 증가(가피증/모든 피해 증가) 누적치 (%)</label>
+              <input type="number" id="baseGeneralDmg" step="0.5" value="0" />
+              <span class="hint">난향자 '깊은 굴의 난초', 전용영자, 돌파 등 일반 피해 증가 합산 (속피와 별도 곱연산)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 비-초월 딜러 입력 -->
+        <div class="section-group" id="nonTransInputs">
+          <h3 class="group-heading">비-초월 타격 스탯</h3>
+          <div class="input-grid">
+            <div class="field">
+              <label for="critRate">기존 치명타 확률 (%)</label>
+              <input type="number" id="critRate" step="0.5" min="0" max="200" value="50" />
+              <span class="hint">실효 치명타율 상한 100%</span>
+            </div>
+            <div class="field">
+              <label for="critDmg">기존 치명타 피해 (%)</label>
+              <input type="number" id="critDmg" step="1" min="100" value="400" />
+              <span class="hint">예: 400% = 4.0배</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 초월 타격 딜러 입력 -->
+        <div class="section-group hidden" id="transInputs">
+          <h3 class="group-heading">초월 타격 스탯 &amp; 외부 보정</h3>
+          <div class="input-grid">
+            <div class="field">
+              <label for="transPower">현재 초월 강도 (수치)</label>
+              <input type="number" id="transPower" step="1" min="0" value="1200" />
+              <span class="hint">초월 배율 = 1 + (초월강도 / 100)</span>
+            </div>
+            <div class="field">
+              <label for="transCritRate">기존 초월 치명타 확률 (%)</label>
+              <input type="number" id="transCritRate" step="0.5" min="0" max="200" value="55" />
+              <span class="hint">실효 초월치확 상한 100%</span>
+            </div>
+            <div class="field">
+              <label for="transCritDmg">초월 치명타 피해 배율 (x)</label>
+              <input type="number" id="transCritDmg" step="0.05" min="1" value="1.5" />
+            </div>
+            <div class="field">
+              <label for="extTransBonus">기존 외부 초월강도 비율 보정 (%)</label>
+              <input type="number" id="extTransBonus" step="0.5" value="22.5" />
+              <span class="hint">예: 전용영자 22.5% (합연산)</span>
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="applyExtToBase" />
+            <span>초월 강도 입력값에 이미 외부 보정 비율이 포함되어 있다면 체크(순수 기반 역산)</span>
+          </label>
+        </div>
+
+        <div class="baseline-summary" id="baselineSummary">
+          <div class="mini-stat">
+            <span>기준 속피+받속피증 합계</span>
+            <strong id="sumElemDisplay">65.0% (1.650x)</strong>
+          </div>
+          <div class="mini-stat">
+            <span>기준 일반 피해 증가</span>
+            <strong id="sumGenDisplay">0.0% (1.000x)</strong>
+          </div>
+          <div class="mini-stat">
+            <span>기준 치명/초월 기대 배율</span>
+            <strong id="sumCritDisplay">2.500x</strong>
+          </div>
+          <div class="mini-stat">
+            <span>기준 총 기대 딜 지수</span>
+            <strong id="sumTotalDisplay">4.1250</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 비교 대상 옵션 설정 -->
+      <section class="panel" aria-label="2. 비교 대상 옵션 설정">
+        <div class="options-header">
+          <div>
+            <h2 class="panel-title">2. 비교 대상 옵션 설정 (A · B · C)</h2>
+            <p class="panel-desc" style="margin-bottom:0;">비교군 제목, 스탯 증가량(%), 키보 딜 지분(%)을 입력하세요.</p>
+          </div>
+          <button type="button" class="btn-secondary" id="toggleOptCBtn">+ 옵션 C 표시</button>
+        </div>
+
+        <div class="options-grid" id="optionsContainer"></div>
+      </section>
+    </div>
+
+    <!-- 3. 기대 딜량 및 딜증가율 비교 결과 -->
+    <section class="result-section" aria-label="3. 기대 딜량 및 딜증가율 비교 결과">
+      <h2 class="panel-title">3. 기대 딜량 및 딜증가율 비교 결과</h2>
+      <p class="panel-desc">기준(Baseline) 대비 순수 딜 상승률(%)과 옵션 간 격차(%p)를 계산합니다.</p>
+
+      <div class="comparison-banner" id="comparisonBanner">
+        <div class="winner-text" id="winnerText">계산 중...</div>
+        <div class="delta-pill" id="deltaPill">격차: -</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th class="num">기대 딜 지수</th>
+              <th class="num">순수 딜 상승률</th>
+              <th class="num">1위 대비 격차</th>
+              <th class="num">속피+받속피증 배율</th>
+              <th class="num">일반피증 항 배율</th>
+              <th class="num">치명/초월 배율</th>
+            </tr>
+          </thead>
+          <tbody id="resultTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <h3 class="chart-title" id="chartTitle">치명타 확률 변화에 따른 딜 상승률 곡선</h3>
+          <div class="chart-controls">
+            <label for="xAxisSelect">가로축(X축) 변수:</label>
+            <select id="xAxisSelect">
+              <option value="critRate">치명타 확률 / 초월 치명타율 (0% ~ 100%)</option>
+              <option value="partyElemDmg">파티 누적 속피+받속피증 합계 (0% ~ 200%)</option>
+              <option value="critDmg">치명타 피해 (150% ~ 600%)</option>
+            </select>
+          </div>
+        </div>
+        <canvas id="sensitivityCanvas" width="1160" height="310"></canvas>
+        <div class="crossover-readout" id="crossoverReadout">손익분기점 분석 중...</div>
+      </div>
+
+      <div class="pen-note">
+        <strong>방어관통 참고 안내:</strong> 방어관통(방어력 무시)은 적의 방어력 수치와 방어 공식 구조 없이는 단독 딜 상승률(%)을 확정할 수 없으므로 본 계산기에서는 참고 항목으로 분리했습니다.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TITLE_PLACEHOLDER = "*비교군 제목을 입력해주세요";
+    const STORAGE_KEY = "azur_promilia_presets_blank_v2";
+    const DEFAULT_KIBO_SHARE = 10;
+    const OPT_COLORS = ["#60a5fa", "#34d399", "#f472b6"];
+
+    function safeNum(val, fallback = 0) {
+      const n = parseFloat(val);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function createOption(overrides = {}) {
+      const src = overrides && typeof overrides === "object" ? overrides : {};
+      const parsedKibo = src.kiboShare !== undefined ? safeNum(src.kiboShare, DEFAULT_KIBO_SHARE) : DEFAULT_KIBO_SHARE;
+      return {
+        name: typeof src.name === "string" ? src.name : "",
+        atkPct: safeNum(src.atkPct, 0),
+        elemDmg: safeNum(src.elemDmg, 0),
+        generalDmg: safeNum(src.generalDmg, 0),
+        critRate: safeNum(src.critRate, 0),
+        critDmg: safeNum(src.critDmg, 0),
+        transPowerPct: safeNum(src.transPowerPct, 0),
+        transCritRate: safeNum(src.transCritRate, 0),
+        kiboShare: Math.min(100, Math.max(0, parsedKibo))
+      };
+    }
+
+    function createBlankStateData() {
+      return {
+        mode: "non_trans",
+        baseAtk: 2000,
+        baseAtkPct: 0,
+        charElemDmg: 22,
+        partyElemDmg: 43,
+        baseGeneralDmg: 0,
+        critRate: 45,
+        critDmg: 400,
+        transPower: 1200,
+        transCritRate: 55,
+        transCritDmg: 1.5,
+        extTransBonus: 22.5,
+        applyExtToBase: false,
+        showC: false,
+        xAxis: "critRate",
+        options: [
+          createOption({ kiboShare: DEFAULT_KIBO_SHARE }),
+          createOption({ kiboShare: DEFAULT_KIBO_SHARE }),
+          createOption({ kiboShare: DEFAULT_KIBO_SHARE })
+        ]
+      };
+    }
+
+    function clonePresetData(d) {
+      const base = createBlankStateData();
+      const src = d && typeof d === "object" ? d : {};
+      const opts = Array.isArray(src.options) ? src.options : [];
+      return {
+        mode: src.mode === "trans" ? "trans" : base.mode,
+        baseAtk: safeNum(src.baseAtk, base.baseAtk),
+        baseAtkPct: safeNum(src.baseAtkPct, base.baseAtkPct),
+        charElemDmg: safeNum(src.charElemDmg, base.charElemDmg),
+        partyElemDmg: safeNum(src.partyElemDmg, base.partyElemDmg),
+        baseGeneralDmg: safeNum(src.baseGeneralDmg, base.baseGeneralDmg),
+        critRate: safeNum(src.critRate, base.critRate),
+        critDmg: safeNum(src.critDmg, base.critDmg),
+        transPower: safeNum(src.transPower, base.transPower),
+        transCritRate: safeNum(src.transCritRate, base.transCritRate),
+        transCritDmg: safeNum(src.transCritDmg, base.transCritDmg),
+        extTransBonus: safeNum(src.extTransBonus, base.extTransBonus),
+        applyExtToBase: Boolean(src.applyExtToBase),
+        showC: Boolean(src.showC),
+        xAxis: ["critRate", "partyElemDmg", "critDmg"].includes(src.xAxis) ? src.xAxis : base.xAxis,
+        options: [0, 1, 2].map((idx) => createOption(opts[idx] || {}))
+      };
+    }
+
+    function loadPresetsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((p, i) => ({
+          id: typeof (p && p.id) === "string" && p.id ? p.id : `preset_${i}_${Date.now()}`,
+          name: typeof (p && p.name) === "string" && p.name.trim() ? p.name.trim() : `프리셋 ${i + 1}`,
+          data: clonePresetData(p && p.data)
+        }));
+      } catch (_err) {
+        return [];
+      }
+    }
+
+    function savePresetsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+      } catch (_err) {}
+    }
+
+    let presets = [];
+    let activePresetId = null;
+    const state = createBlankStateData();
+
+    function setStateFromData(d) {
+      const clean = clonePresetData(d);
+      state.mode = clean.mode;
+      state.baseAtk = clean.baseAtk;
+      state.baseAtkPct = clean.baseAtkPct;
+      state.charElemDmg = clean.charElemDmg;
+      state.partyElemDmg = clean.partyElemDmg;
+      state.baseGeneralDmg = clean.baseGeneralDmg;
+      state.critRate = clean.critRate;
+      state.critDmg = clean.critDmg;
+      state.transPower = clean.transPower;
+      state.transCritRate = clean.transCritRate;
+      state.transCritDmg = clean.transCritDmg;
+      state.extTransBonus = clean.extTransBonus;
+      state.applyExtToBase = clean.applyExtToBase;
+      state.showC = clean.showC;
+      state.xAxis = clean.xAxis;
+      state.options = [0, 1, 2].map((idx) => createOption(clean.options[idx]));
+    }
+
+    function numVal(id, fallback = 0) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      return safeNum(el.value, fallback);
+    }
+
+    function getOptionLabel(opt, idx) {
+      const trimmed = (opt && opt.name ? opt.name : "").trim();
+      return trimmed.length > 0 ? trimmed : `옵션 ${["A", "B", "C"][idx]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderPresetList() {
+      const listEl = document.getElementById("presetListContainer");
+      if (!listEl) return;
+      listEl.innerHTML = `<span class="preset-label">빠른 프리셋:</span>`;
+
+      if (!Array.isArray(presets) || presets.length === 0) {
+        const emptySpan = document.createElement("span");
+        emptySpan.style.fontSize = "0.82rem";
+        emptySpan.style.color = "var(--text-muted)";
+        emptySpan.textContent = "저장된 프리셋이 없습니다. 위에서 프리셋 이름을 입력하고 '현재 설정 저장'을 눌러 추가하세요.";
+        listEl.appendChild(emptySpan);
+        return;
+      }
+
+      presets.forEach((p) => {
+        const chip = document.createElement("div");
+        chip.className = "preset-chip" + (p.id === activePresetId ? " active" : "");
+
+        const selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.className = "preset-select-btn";
+        selectBtn.textContent = p.name;
+        selectBtn.addEventListener("click", () => applyPresetById(p.id));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "preset-del-btn";
+        delBtn.title = `${p.name} 삭제`;
+        delBtn.setAttribute("aria-label", `${p.name} 삭제`);
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deletePresetById(p.id);
+        });
+
+        chip.appendChild(selectBtn);
+        chip.appendChild(delBtn);
+        listEl.appendChild(chip);
+      });
+    }
+
+    function saveCurrentAsPreset() {
+      readBaseInputsIntoState();
+      const nameInput = document.getElementById("newPresetNameInput");
+      const rawName = (nameInput && nameInput.value ? nameInput.value : "").trim();
+      const presetName = rawName || `프리셋 ${presets.length + 1}`;
+      const newPreset = {
+        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: presetName,
+        data: clonePresetData(state)
+      };
+      presets.push(newPreset);
+      activePresetId = newPreset.id;
+      savePresetsToStorage();
+      if (nameInput) nameInput.value = "";
+      renderPresetList();
+    }
+
+    function deletePresetById(id) {
+      const idx = presets.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+      presets.splice(idx, 1);
+      if (activePresetId === id) {
+        activePresetId = presets.length > 0 ? presets[0].id : null;
+      }
+      savePresetsToStorage();
+      renderPresetList();
+    }
+
+    function clearAllPresets() {
+      presets = [];
+      activePresetId = null;
+      savePresetsToStorage();
+      renderPresetList();
+    }
+
+    function applyPresetById(id) {
+      const target = presets.find((p) => p.id === id);
+      if (!target) return;
+
+      activePresetId = target.id;
+      setStateFromData(target.data);
+
+      renderPresetList();
+      syncBaseInputsFromState();
+      renderOptionCards();
+      recalculate();
+    }
+
+    function syncBaseInputsFromState() {
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = v;
+      };
+      setVal("baseAtk", state.baseAtk);
+      setVal("baseAtkPct", state.baseAtkPct);
+      setVal("charElemDmg", state.charElemDmg);
+      setVal("partyElemDmg", state.partyElemDmg);
+      setVal("baseGeneralDmg", state.baseGeneralDmg);
+      setVal("critRate", state.critRate);
+      setVal("critDmg", state.critDmg);
+      setVal("transPower", state.transPower);
+      setVal("transCritRate", state.transCritRate);
+      setVal("transCritDmg", state.transCritDmg);
+      setVal("extTransBonus", state.extTransBonus);
+      setVal("xAxisSelect", state.xAxis);
+
+      const extChk = document.getElementById("applyExtToBase");
+      if (extChk) extChk.checked = state.applyExtToBase;
+
+      const isTrans = state.mode === "trans";
+      const nonBtn = document.getElementById("modeNonTransBtn");
+      const transBtn = document.getElementById("modeTransBtn");
+      const nonBox = document.getElementById("nonTransInputs");
+      const transBox = document.getElementById("transInputs");
+      if (nonBtn) nonBtn.classList.toggle("active", !isTrans);
+      if (transBtn) transBtn.classList.toggle("active", isTrans);
+      if (nonBox) nonBox.classList.toggle("hidden", isTrans);
+      if (transBox) transBox.classList.toggle("hidden", !isTrans);
+
+      const cBtn = document.getElementById("toggleOptCBtn");
+      if (cBtn) cBtn.textContent = state.showC ? "- 옵션 C 숨김" : "+ 옵션 C 표시";
+    }
+
+    function renderOptionCards() {
+      const container = document.getElementById("optionsContainer");
+      if (!container) return;
+
+      try {
+        const count = state.showC ? 3 : 2;
+        container.className = state.showC ? "options-grid three-cols" : "options-grid";
+        container.innerHTML = "";
+
+        for (let i = 0; i < count; i++) {
+          if (!state.options[i]) {
+            state.options[i] = createOption();
+          }
+          const opt = state.options[i];
+          const letter = ["A", "B", "C"][i];
+          const card = document.createElement("div");
+          card.className = "option-card";
+          card.dataset.index = String(i);
+
+          const modeSpecificFields =
+            state.mode === "non_trans"
+              ? `
+                <div class="field">
+                  <label>+ 치명타 확률 (%)</label>
+                  <input type="number" step="0.5" data-field="critRate" value="${opt.critRate}" />
+                </div>
+                <div class="field">
+                  <label>+ 치명타 피해 (%)</label>
+                  <input type="number" step="1" data-field="critDmg" value="${opt.critDmg}" />
+                </div>
+              `
+              : `
+                <div class="field">
+                  <label>+ 외부 초월강도 (%)</label>
+                  <input type="number" step="0.5" data-field="transPowerPct" value="${opt.transPowerPct}" />
+                </div>
+                <div class="field">
+                  <label>+ 초월 치명타율 (%)</label>
+                  <input type="number" step="0.5" data-field="transCritRate" value="${opt.transCritRate}" />
+                </div>
+              `;
+
+          const remainCharShare = Math.max(0, 100 - opt.kiboShare);
+
+          card.innerHTML = `
+            <div class="option-card-head">
+              <span class="opt-badge">
+                <span class="dot" style="background:${OPT_COLORS[i]}"></span>
+                옵션 ${letter}
+              </span>
+              <input
+                type="text"
+                class="opt-name-input"
+                data-field="name"
+                placeholder="${escapeHtml(TITLE_PLACEHOLDER)}"
+                value="${escapeHtml(opt.name)}"
+              />
+            </div>
+            <div class="opt-fields">
+              <div class="field">
+                <label>+ 공격력 (%)</label>
+                <input type="number" step="0.5" data-field="atkPct" value="${opt.atkPct}" />
+              </div>
+              <div class="field">
+                <label>+ 속피+받속피증 합계 (%)</label>
+                <input type="number" step="0.5" data-field="elemDmg" value="${opt.elemDmg}" />
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>+ 일반 피해 증가 (%)</label>
+                <input type="number" step="0.5" data-field="generalDmg" value="${opt.generalDmg}" />
+              </div>
+              ${modeSpecificFields}
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>키보 딜 지분 (% — 파티 딜 총량 대비)</label>
+                <input type="number" step="1" min="0" max="100" data-field="kiboShare" value="${opt.kiboShare}" />
+                <span class="hint" id="optKiboHint_${i}">기본값 10% (나머지 ${remainCharShare}% 캐릭터 딜 지분)</span>
+              </div>
+            </div>
+            <div class="opt-result-box">
+              <div class="gain-main">
+                <span>기준 대비 순수 딜 상승률</span>
+                <strong class="gain-value" id="optGainVal_${i}">+0.00%</strong>
+              </div>
+              <div class="gain-sub">
+                <span id="optGainIndex_${i}">지수: -</span>
+                <span id="optGainCaps_${i}"></span>
+              </div>
+            </div>
+          `;
+
+          container.appendChild(card);
+        }
+
+        container.querySelectorAll("input").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const card = e.target.closest(".option-card");
+            if (!card) return;
+            const idx = parseInt(card.dataset.index, 10);
+            const field = e.target.dataset.field;
+            if (!state.options[idx] || !field) return;
+
+            if (field === "name") {
+              state.options[idx].name = e.target.value;
+            } else if (field === "kiboShare") {
+              const cleanKibo = Math.min(100, Math.max(0, safeNum(e.target.value, DEFAULT_KIBO_SHARE)));
+              state.options[idx].kiboShare = cleanKibo;
+              const hintEl = document.getElementById(`optKiboHint_${idx}`);
+              if (hintEl) {
+                hintEl.textContent = `기본값 10% (나머지 ${Math.max(0, 100 - cleanKibo)}% 캐릭터 딜 지분)`;
+              }
+            } else {
+              state.options[idx][field] = safeNum(e.target.value, 0);
+            }
+            recalculate();
+          });
+        });
+      } catch (_err) {
+        container.innerHTML = `<div class="option-card">옵션 카드를 불러오는 중 오류가 발생했습니다.</div>`;
+      }
+    }
+
+    function readBaseInputsIntoState() {
+      state.baseAtk = numVal("baseAtk", 2000);
+      state.baseAtkPct = numVal("baseAtkPct", 0);
+      state.charElemDmg = numVal("charElemDmg", 0);
+      state.partyElemDmg = numVal("partyElemDmg", 0);
+      state.baseGeneralDmg = numVal("baseGeneralDmg", 0);
+      state.critRate = numVal("critRate", 0);
+      state.critDmg = numVal("critDmg", 100);
+      state.transPower = numVal("transPower", 0);
+      state.transCritRate = numVal("transCritRate", 0);
+      state.transCritDmg = numVal("transCritDmg", 1.0);
+      state.extTransBonus = numVal("extTransBonus", 0);
+      const extChk = document.getElementById("applyExtToBase");
+      state.applyExtToBase = Boolean(extChk && extChk.checked);
+      const xSel = document.getElementById("xAxisSelect");
+      state.xAxis = (xSel && xSel.value) || "critRate";
+    }
+
+    function computeMetrics(env, opt) {
+      const optObj = opt || {};
+      const atkMultBase = Math.max(0.01, 1 + safeNum(env.baseAtkPct, 0) / 100);
+      const atkMultOpt = Math.max(0.01, 1 + (safeNum(env.baseAtkPct, 0) + safeNum(optObj.atkPct, 0)) / 100);
+      const atkRatio = atkMultOpt / atkMultBase;
+      const effectiveAtkOpt = safeNum(env.baseAtk, 2000) * atkRatio;
+
+      const baseElemTotal = (safeNum(env.charElemDmg, 0) + safeNum(env.partyElemDmg, 0)) / 100;
+      const optElemTotal = (safeNum(env.charElemDmg, 0) + safeNum(env.partyElemDmg, 0) + safeNum(optObj.elemDmg, 0)) / 100;
+      const elemMultBase = Math.max(0.05, 1 + baseElemTotal);
+      const elemMultOpt = Math.max(0.05, 1 + optElemTotal);
+
+      const baseGenTotal = safeNum(env.baseGeneralDmg, 0) / 100;
+      const optGenTotal = (safeNum(env.baseGeneralDmg, 0) + safeNum(optObj.generalDmg, 0)) / 100;
+      const genMultBase = Math.max(0.05, 1 + baseGenTotal);
+      const genMultOpt = Math.max(0.05, 1 + optGenTotal);
+
+      let critMultBase = 1;
+      let critMultOpt = 1;
+      let capNote = "";
+
+      if (env.mode === "non_trans") {
+        const rawRateBase = safeNum(env.critRate, 0) / 100;
+        const effRateBase = Math.min(1, Math.max(0, rawRateBase));
+        const dmgMultBase = Math.max(1, safeNum(env.critDmg, 100) / 100);
+        critMultBase = 1 + effRateBase * (dmgMultBase - 1);
+
+        const rawRateOpt = (safeNum(env.critRate, 0) + safeNum(optObj.critRate, 0)) / 100;
+        const effRateOpt = Math.min(1, Math.max(0, rawRateOpt));
+        const dmgMultOpt = Math.max(1, (safeNum(env.critDmg, 100) + safeNum(optObj.critDmg, 0)) / 100);
+        critMultOpt = 1 + effRateOpt * (dmgMultOpt - 1);
+
+        if (rawRateOpt > 1) {
+          capNote = `치확 상한 100% 캡 (${(rawRateOpt * 100).toFixed(1)}%)`;
+        }
+      } else {
+        const extBase = Math.max(0.05, 1 + safeNum(env.extTransBonus, 0) / 100);
+        const extOpt = Math.max(0.05, 1 + (safeNum(env.extTransBonus, 0) + safeNum(optObj.transPowerPct, 0)) / 100);
+        const extFactor = extOpt / extBase;
+
+        const rawTransPower = Math.max(0, safeNum(env.transPower, 0));
+        const basePower = env.applyExtToBase ? rawTransPower / extBase : rawTransPower;
+        const powerBase = Math.max(0, basePower * extBase);
+        const powerOpt = Math.max(0, basePower * extOpt);
+
+        const powerMultBase = 1 + powerBase / 100;
+        const powerMultOpt = 1 + powerOpt / 100;
+
+        const rawTCritBase = safeNum(env.transCritRate, 0) / 100;
+        const effTCritBase = Math.min(1, Math.max(0, rawTCritBase));
+        const tCritMultBase = 1 + effTCritBase * Math.max(0, safeNum(env.transCritDmg, 1) - 1);
+
+        const rawTCritOpt = (safeNum(env.transCritRate, 0) + safeNum(optObj.transCritRate, 0)) / 100;
+        const effTCritOpt = Math.min(1, Math.max(0, rawTCritOpt));
+        const tCritMultOpt = 1 + effTCritOpt * Math.max(0, safeNum(env.transCritDmg, 1) - 1);
+
+        critMultBase = powerMultBase * tCritMultBase;
+        critMultOpt = powerMultOpt * tCritMultOpt;
+
+        const notes = [];
+        if (safeNum(optObj.transPowerPct, 0) !== 0) {
+          notes.push(`외부보정 합산 ×${extFactor.toFixed(3)}`);
+        }
+        if (rawTCritOpt > 1) {
+          notes.push(`초월치확 100% 캡 (${(rawTCritOpt * 100).toFixed(1)}%)`);
+        }
+        capNote = notes.join(" · ");
+      }
+
+      const charIndexBase = safeNum(env.baseAtk, 2000) * elemMultBase * genMultBase * critMultBase;
+      const charIndexOpt = effectiveAtkOpt * elemMultOpt * genMultOpt * critMultOpt;
+
+      const kSharePct = optObj.kiboShare !== undefined ? Math.min(100, Math.max(0, safeNum(optObj.kiboShare, DEFAULT_KIBO_SHARE))) : DEFAULT_KIBO_SHARE;
+      const kShare = kSharePct / 100;
+      const charShare = 1 - kShare;
+
+      const totalIndexBase = charIndexBase;
+      const totalIndexOpt = charIndexOpt * charShare + charIndexBase * kShare;
+
+      const gainPct = totalIndexBase > 0 ? (totalIndexOpt / totalIndexBase - 1) * 100 : 0;
+
+      return {
+        totalIndexBase,
+        totalIndexOpt,
+        gainPct,
+        elemMultBase,
+        elemMultOpt,
+        genMultBase,
+        genMultOpt,
+        critMultBase,
+        critMultOpt,
+        capNote
+      };
+    }
+
+    function recalculate() {
+      try {
+        readBaseInputsIntoState();
+
+        const baseEval = computeMetrics(state, null);
+        const totalElemPct = state.charElemDmg + state.partyElemDmg;
+
+        const setText = (id, txt) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+
+        setText("sumElemDisplay", `${totalElemPct.toFixed(1)}% (${baseEval.elemMultBase.toFixed(3)}x)`);
+        setText("sumGenDisplay", `${state.baseGeneralDmg.toFixed(1)}% (${baseEval.genMultBase.toFixed(3)}x)`);
+        setText("sumCritDisplay", `${baseEval.critMultBase.toFixed(3)}x`);
+        setText("sumTotalDisplay", `${baseEval.totalIndexBase.toFixed(2)}`);
+
+        const count = state.showC ? 3 : 2;
+        const evals = [];
+
+        for (let i = 0; i < count; i++) {
+          const opt = state.options[i] || createOption();
+          const label = getOptionLabel(opt, i);
+          const m = computeMetrics(state, opt);
+          evals.push({ index: i, name: label, metrics: m });
+
+          const valEl = document.getElementById(`optGainVal_${i}`);
+          const idxEl = document.getElementById(`optGainIndex_${i}`);
+          const capEl = document.getElementById(`optGainCaps_${i}`);
+
+          if (valEl) {
+            const sign = m.gainPct > 0.0001 ? "+" : "";
+            valEl.textContent = `${sign}${m.gainPct.toFixed(2)}%`;
+            valEl.className =
+              "gain-value " +
+              (m.gainPct > 0.0001 ? "gain-pos" : m.gainPct < -0.0001 ? "gain-neg" : "gain-zero");
+          }
+          if (idxEl) {
+            idxEl.textContent = `지수: ${m.totalIndexOpt.toFixed(2)}`;
+          }
+          if (capEl) {
+            capEl.textContent = m.capNote;
+          }
+        }
+
+        const sorted = [...evals].sort((a, b) => b.metrics.gainPct - a.metrics.gainPct);
+        const best = sorted[0];
+        const second = sorted[1];
+
+        if (best && second) {
+          const diffPp = best.metrics.gainPct - second.metrics.gainPct;
+          if (Math.abs(diffPp) < 0.01) {
+            setText(
+              "winnerText",
+              `${best.name} 와(과) ${second.name} 동급 (${best.metrics.gainPct >= 0 ? "+" : ""}${best.metrics.gainPct.toFixed(2)}%)`
+            );
+            setText("deltaPill", `격차: 0.00%p`);
+          } else {
+            const sign = best.metrics.gainPct >= 0 ? "+" : "";
+            setText("winnerText", `우위: ${best.name} (${sign}${best.metrics.gainPct.toFixed(2)}%)`);
+            setText("deltaPill", `2위(${second.name}) 대비 +${diffPp.toFixed(2)}%p`);
+          }
+        }
+
+        const tbody = document.getElementById("resultTableBody");
+        if (tbody) {
+          let rowsHtml = `
+            <tr>
+              <td><strong>기준 (Baseline)</strong></td>
+              <td class="num">${baseEval.totalIndexBase.toFixed(2)}</td>
+              <td class="num">0.00%</td>
+              <td class="num">-</td>
+              <td class="num">${baseEval.elemMultBase.toFixed(3)}x</td>
+              <td class="num">${baseEval.genMultBase.toFixed(3)}x</td>
+              <td class="num">${baseEval.critMultBase.toFixed(3)}x</td>
+            </tr>
+          `;
+
+          evals.forEach((item) => {
+            const m = item.metrics;
+            const gSign = m.gainPct >= 0 ? "+" : "";
+            const gapPp = best ? m.gainPct - best.metrics.gainPct : 0;
+            const gapText = Math.abs(gapPp) < 0.005 ? "1위" : `${gapPp.toFixed(2)}%p`;
+            rowsHtml += `
+              <tr>
+                <td><span class="dot" style="background:${OPT_COLORS[item.index]};margin-right:6px;"></span><strong>${escapeHtml(item.name)}</strong></td>
+                <td class="num">${m.totalIndexOpt.toFixed(2)}</td>
+                <td class="num"><strong>${gSign}${m.gainPct.toFixed(2)}%</strong></td>
+                <td class="num">${gapText}</td>
+                <td class="num">${m.elemMultOpt.toFixed(3)}x</td>
+                <td class="num">${m.genMultOpt.toFixed(3)}x</td>
+                <td class="num">${m.critMultOpt.toFixed(3)}x</td>
+              </tr>
+            `;
+          });
+
+          tbody.innerHTML = rowsHtml;
+        }
+
+        drawSensitivityChart();
+      } catch (_err) {}
+    }
+
+    function drawSensitivityChart() {
+      const canvas = document.getElementById("sensitivityCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(320, rect.width || 1160);
+      const height = Math.max(220, rect.height || 310);
+
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const xMode = state.xAxis;
+      let minX = 0;
+      let maxX = 100;
+      let xLabel = state.mode === "trans" ? "초월 치명타 확률 (%)" : "치명타 확률 (%)";
+      let xShortLabel = xLabel;
+      const chartTitle = document.getElementById("chartTitle");
+
+      if (xMode === "partyElemDmg") {
+        minX = 0;
+        maxX = 200;
+        xLabel = "파티 누적 속피+받속피증 합계 (%)";
+        xShortLabel = "파티 누적 속피+받속피증";
+        if (chartTitle) chartTitle.textContent = "파티 누적 속피+받속피증 합계 변화에 따른 딜 상승률 곡선";
+      } else if (xMode === "critDmg") {
+        minX = 150;
+        maxX = 600;
+        xLabel = "치명타 피해 (%)";
+        xShortLabel = "치명타 피해";
+        if (chartTitle) chartTitle.textContent = "치명타 피해 변화에 따른 딜 상승률 곡선";
+      } else {
+        minX = 0;
+        maxX = 100;
+        xLabel = state.mode === "trans" ? "초월 치명타 확률 (%)" : "치명타 확률 (%)";
+        xShortLabel = state.mode === "trans" ? "초월 치명타 확률" : "치명타 확률";
+        if (chartTitle) chartTitle.textContent = `${xLabel} 변화에 따른 딜 상승률 곡선`;
+      }
+
+      const count = state.showC ? 3 : 2;
+      const steps = 100;
+      const series = [];
+      let minY = 0;
+      let maxY = 10;
+
+      for (let i = 0; i < count; i++) {
+        const pts = [];
+        const currentOpt = state.options[i] || createOption();
+        for (let s = 0; s <= steps; s++) {
+          const xVal = minX + ((maxX - minX) * s) / steps;
+          const simEnv = {
+            ...state,
+            options: state.options.map((o) => ({ ...o }))
+          };
+          if (xMode === "critRate") {
+            if (state.mode === "trans") simEnv.transCritRate = xVal;
+            else simEnv.critRate = xVal;
+          } else if (xMode === "partyElemDmg") {
+            simEnv.partyElemDmg = xVal;
+          } else if (xMode === "critDmg") {
+            simEnv.critDmg = xVal;
+          }
+          const yVal = computeMetrics(simEnv, currentOpt).gainPct;
+          pts.push({ x: xVal, y: yVal });
+          if (yVal < minY) minY = yVal;
+          if (yVal > maxY) maxY = yVal;
+        }
+        series.push({
+          index: i,
+          name: getOptionLabel(currentOpt, i),
+          color: OPT_COLORS[i],
+          pts
+        });
+      }
+
+      minY = Math.floor((minY - 2) / 5) * 5;
+      maxY = Math.ceil((maxY + 2) / 5) * 5;
+      if (maxY - minY < 10) maxY = minY + 10;
+
+      const pad = { top: 20, right: 24, bottom: 42, left: 54 };
+      const plotW = Math.max(80, width - pad.left - pad.right);
+      const plotH = Math.max(80, height - pad.top - pad.bottom);
+
+      const xToPx = (x) => pad.left + ((x - minX) / (maxX - minX)) * plotW;
+      const yToPx = (y) => pad.top + (1 - (y - minY) / (maxY - minY)) * plotH;
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px sans-serif";
+
+      const yTicks = 5;
+      for (let t = 0; t <= yTicks; t++) {
+        const yVal = minY + ((maxY - minY) * t) / yTicks;
+        const py = yToPx(yVal);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(pad.left + plotW, py);
+        ctx.stroke();
+        ctx.fillText(`${yVal.toFixed(0)}%`, 8, py + 4);
+      }
+
+      const xTicks = 5;
+      for (let t = 0; t <= xTicks; t++) {
+        const xVal = minX + ((maxX - minX) * t) / xTicks;
+        const px = xToPx(xVal);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, pad.top + plotH);
+        ctx.stroke();
+        ctx.fillText(`${xVal.toFixed(0)}%`, px - 14, pad.top + plotH + 16);
+      }
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(xLabel, pad.left + plotW / 2 - 48, height - 6);
+
+      let currentX = null;
+      if (xMode === "critRate") {
+        currentX = state.mode === "trans" ? state.transCritRate : state.critRate;
+      } else if (xMode === "partyElemDmg") {
+        currentX = state.partyElemDmg;
+      } else if (xMode === "critDmg") {
+        currentX = state.critDmg;
+      }
+      if (currentX !== null && currentX >= minX && currentX <= maxX) {
+        const cx = xToPx(currentX);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+        ctx.beginPath();
+        ctx.moveTo(cx, pad.top);
+        ctx.lineTo(cx, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      series.forEach((s) => {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        s.pts.forEach((p, idx) => {
+          const px = xToPx(p.x);
+          const py = yToPx(p.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      });
+
+      const crossovers = [];
+      let isIdenticalCurve = false;
+
+      if (series.length >= 2) {
+        const aPts = series[0].pts;
+        const bPts = series[1].pts;
+
+        let maxDiffAcrossRange = 0;
+        for (let i = 0; i < aPts.length; i++) {
+          const diff = Math.abs(aPts[i].y - bPts[i].y);
+          if (diff > maxDiffAcrossRange) maxDiffAcrossRange = diff;
+        }
+
+        if (maxDiffAcrossRange < 1e-5) {
+          isIdenticalCurve = true;
+        } else {
+          const minGapX = (maxX - minX) * 0.02;
+          for (let i = 0; i < aPts.length - 1; i++) {
+            const d0 = aPts[i].y - bPts[i].y;
+            const d1 = aPts[i + 1].y - bPts[i + 1].y;
+            const hasSignChange = (d0 < -1e-6 && d1 > 1e-6) || (d0 > 1e-6 && d1 < -1e-6);
+            const hitsExactZero = Math.abs(d1) <= 1e-6 && Math.abs(d0) > 1e-6;
+
+            if (hasSignChange || hitsExactZero) {
+              const denom = d1 - d0;
+              const ratio = Math.abs(denom) < 1e-9 ? 1 : Math.min(1, Math.max(0, -d0 / denom));
+              const crossX = aPts[i].x + ratio * (aPts[i + 1].x - aPts[i].x);
+              const crossY = aPts[i].y + ratio * (aPts[i + 1].y - aPts[i].y);
+
+              const last = crossovers[crossovers.length - 1];
+              if (!last || Math.abs(crossX - last.x) >= minGapX) {
+                crossovers.push({ x: crossX, y: crossY });
+              }
+            }
+          }
+        }
+      }
+
+      crossovers.forEach((c) => {
+        const cx = xToPx(c.x);
+        const cy = yToPx(c.y);
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const readout = document.getElementById("crossoverReadout");
+      if (readout && series.length >= 2) {
+        if (isIdenticalCurve) {
+          readout.textContent = `${series[0].name} 와(과) ${series[1].name} 상승률 곡선이 동일합니다 (손익분기점 없음)`;
+        } else if (crossovers.length > 0) {
+          const textList = crossovers
+            .map((c) => `${xShortLabel} ≈ ${c.x.toFixed(1)}% (상승률 ${c.y >= 0 ? "+" : ""}${c.y.toFixed(2)}%)`)
+            .join(" / ");
+          readout.textContent = `${series[0].name} vs ${series[1].name} 손익분기점: ${textList}`;
+        } else {
+          const aMid = series[0].pts[Math.floor(steps / 2)].y;
+          const bMid = series[1].pts[Math.floor(steps / 2)].y;
+          const dominant = aMid >= bMid ? series[0].name : series[1].name;
+          readout.textContent = `선택한 구간(${minX}%~${maxX}%) 내 교차점 없음 — 전반적으로 ${dominant} 우세`;
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function initApp() {
+      presets = loadPresetsFromStorage();
+      activePresetId = presets.length > 0 ? presets[0].id : null;
+      if (activePresetId) {
+        const first = presets.find((p) => p.id === activePresetId);
+        if (first) setStateFromData(first.data);
+      } else {
+        setStateFromData(createBlankStateData());
+      }
+
+      const bindClick = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", fn);
+      };
+
+      bindClick("savePresetBtn", saveCurrentAsPreset);
+      bindClick("clearAllPresetsBtn", clearAllPresets);
+
+      const presetNameInp = document.getElementById("newPresetNameInput");
+      if (presetNameInp) {
+        presetNameInp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            saveCurrentAsPreset();
+          }
+        });
+      }
+
+      bindClick("modeNonTransBtn", () => {
+        state.mode = "non_trans";
+        syncBaseInputsFromState();
+        renderOptionCards();
+        recalculate();
+      });
+
+      bindClick("modeTransBtn", () => {
+        state.mode = "trans";
+        syncBaseInputsFromState();
+        renderOptionCards();
+        recalculate();
+      });
+
+      bindClick("toggleOptCBtn", () => {
+        state.showC = !state.showC;
+        syncBaseInputsFromState();
+        renderOptionCards();
+        recalculate();
+      });
+
+      const baseInputIds = [
+        "baseAtk",
+        "baseAtkPct",
+        "charElemDmg",
+        "partyElemDmg",
+        "baseGeneralDmg",
+        "critRate",
+        "critDmg",
+        "transPower",
+        "transCritRate",
+        "transCritDmg",
+        "extTransBonus",
+        "applyExtToBase",
+        "xAxisSelect"
+      ];
+
+      baseInputIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", recalculate);
+          el.addEventListener("change", recalculate);
+        }
+      });
+
+      window.addEventListener("resize", drawSensitivityChart);
+
+      renderPresetList();
+      syncBaseInputsFromState();
+      renderOptionCards();
+      recalculate();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
