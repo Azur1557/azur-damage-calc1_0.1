@@ -791,7 +791,7 @@
             </div>
             <div class="field">
               <label for="transCritDmg">초월 치명타 피해 배율 (x)</label>
-              <input type="number" id="transCritDmg" step="0.05" min="1" value="1.5" />
+              <input type="number" id="transCritDmg" step="0.05" min="1" value="2.0" />
             </div>
             <div class="field">
               <label for="extTransBonus">기존 외부 초월강도 비율 보정 (%)</label>
@@ -927,7 +927,7 @@
         critDmg: 400,
         transPower: 1200,
         transCritRate: 55,
-        transCritDmg: 1.5,
+        transCritDmg: 2.0,
         extTransBonus: 22.5,
         applyExtToBase: false,
         showC: false,
@@ -1284,7 +1284,7 @@
       state.critDmg = numVal("critDmg", 100);
       state.transPower = numVal("transPower", 0);
       state.transCritRate = numVal("transCritRate", 0);
-      state.transCritDmg = numVal("transCritDmg", 1.0);
+      state.transCritDmg = numVal("transCritDmg", 2.0);
       state.extTransBonus = numVal("extTransBonus", 0);
       const extChk = document.getElementById("applyExtToBase");
       state.applyExtToBase = Boolean(extChk && extChk.checked);
